@@ -1,5 +1,6 @@
 package org.br.mining.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,6 +17,7 @@ public class CurrencyPriceDTO {
     public String high;
     public String low;
     public String varBid;
+    @JsonProperty("pctChange")
     public String percentageInterval;
     public String bid;
     public String ask;

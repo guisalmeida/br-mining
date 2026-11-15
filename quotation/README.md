@@ -25,9 +25,15 @@ You can run your application in dev mode that enables live coding using:
 
 ## Postgres DB
 
-```shell script
-docker run -p 5432:5432 -e POSTGRES_PASSWORD=1234 postgres
+From the `quotation` directory, set `POSTGRES_PASSWORD` in your environment to
+the password configured for the quotation datasource, then start PostgreSQL:
+
+```shell
+docker compose up -d postgres
 ```
+
+The container creates the `quotationdb` database on port 5432. No named volume
+is configured, so data is not reused when the container is recreated.
 
 ## Packaging and running the application
 
@@ -67,5 +73,3 @@ Or, if you don't have GraalVM installed, you can run the native executable build
 You can then execute your native executable with: `./target/quotation-1.0.0-SNAPSHOT-runner`
 
 If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
-
-

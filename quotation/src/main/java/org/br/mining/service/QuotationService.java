@@ -13,6 +13,8 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 @ApplicationScoped
 public class QuotationService {
@@ -27,7 +29,7 @@ public class QuotationService {
     KafkaEvents kafkaEvents;
 
     public void getCurrencyPrice(String pair) {
-        CurrencyPriceDTO currencyPriceInfo = currentPriceClient.getPriceByPair(pair);
+        CurrencyPriceDTO currencyPriceInfo = extractPrice(pair, currentPriceClient.getPriceByPair(pair));
         if (updateCurrentInfoPrice(currencyPriceInfo)) {
             kafkaEvents.sendNewKafkaEvent(QuotationDTO
                     .builder()
@@ -37,6 +39,15 @@ public class QuotationService {
             );
         }
 
+    }
+
+    static CurrencyPriceDTO extractPrice(String pair, Map<String, CurrencyPriceDTO> prices) {
+        String key = pair.replace("-", "").toUpperCase(Locale.ROOT);
+        CurrencyPriceDTO price = prices == null ? null : prices.get(key);
+        if (price == null || price.getBid() == null) {
+            throw new IllegalStateException("Quotation response does not contain a bid for " + pair);
+        }
+        return price;
     }
 
     private boolean updateCurrentInfoPrice(CurrencyPriceDTO currencyPriceInfo) {

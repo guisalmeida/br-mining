@@ -7,6 +7,8 @@ import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.Path;
 
+import java.util.Map;
+
 @Path("/last")
 @RegisterRestClient
 @ApplicationScoped
@@ -14,5 +16,5 @@ public interface CurrentPriceClient {
 
     @GET
     @Path("/{pair}")
-    CurrencyPriceDTO getPriceByPair(@PathParam("pair") String pair);
+    Map<String, CurrencyPriceDTO> getPriceByPair(@PathParam("pair") String pair);
 }
