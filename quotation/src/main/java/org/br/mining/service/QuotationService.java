@@ -16,7 +16,6 @@ import java.util.List;
 
 @ApplicationScoped
 public class QuotationService {
-
     @Inject
     @RestClient
     CurrentPriceClient currentPriceClient;
@@ -27,9 +26,8 @@ public class QuotationService {
     @Inject
     KafkaEvents kafkaEvents;
 
-    public void getCurrencyPrice() {
-        CurrencyPriceDTO currencyPriceInfo = currentPriceClient.getPriceByPair("USD-BRL");
-
+    public void getCurrencyPrice(String pair) {
+        CurrencyPriceDTO currencyPriceInfo = currentPriceClient.getPriceByPair(pair);
         if (updateCurrentInfoPrice(currencyPriceInfo)) {
             kafkaEvents.sendNewKafkaEvent(QuotationDTO
                     .builder()
@@ -68,7 +66,7 @@ public class QuotationService {
         quotation.setDate(new Date());
         quotation.setCurrencyPrice(new BigDecimal(currencyPriceInfo.getBid()));
         quotation.setPercentageInterval(currencyPriceInfo.getPercentageInterval());
-        quotation.setPair("USD-BRL");
+        quotation.setPair(String.format("%s-%s", currencyPriceInfo.getCode(), currencyPriceInfo.getCodein()));
 
         quotationRepository.persist(quotation);
     }
