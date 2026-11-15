@@ -30,6 +30,11 @@ the password configured for the quotation datasource, then start PostgreSQL:
 
 ```shell
 docker compose up -d postgres
+
+docker compose exec broker /bin/sh
+
+/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic quotation --partitions 1 --replication-factor 1
+
 ```
 
 The container creates the `quotationdb` database on port 5432. No named volume

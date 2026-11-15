@@ -1,4 +1,4 @@
-version: '3.8'
+
 services:
   postgres:
     image: postgres:17
@@ -7,7 +7,7 @@ services:
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_DB=quotationdb
-      - POSTGRES_PASSWORD
+      - POSTGRES_PASSWORD=1234
 
   broker:
     image: apache/kafka:latest
