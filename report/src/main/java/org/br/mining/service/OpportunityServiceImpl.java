@@ -11,12 +11,16 @@ import org.br.mining.entity.QuotationEntity;
 import org.br.mining.repository.OpportunityRepository;
 import org.br.mining.repository.QuotationRepository;
 import org.br.mining.utils.CSVHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
 import java.util.*;
 
 @ApplicationScoped
 public class OpportunityServiceImpl implements OpportunityService {
+    private final Logger logger = LoggerFactory.getLogger(OpportunityServiceImpl.class);
+
     @Inject
     OpportunityRepository opportunityRepository;
 
@@ -33,7 +37,13 @@ public class OpportunityServiceImpl implements OpportunityService {
         opportunity.setProposalId(proposal.getProposalId());
         opportunity.setCustomer(proposal.getCustomer());
         opportunity.setPriceTonne(proposal.getPriceTonne());
-        opportunity.setLastCurrencyQuotation(quotationEntities.get(0).getCurrencyPrice());
+
+        // Throwing here would nack the message and stop the whole proposal consumer (failure-strategy=fail)
+        if (quotationEntities.isEmpty()) {
+            logger.warn("No quotation received yet, saving proposal {} without a currency quotation", proposal.getProposalId());
+        } else {
+            opportunity.setLastCurrencyQuotation(quotationEntities.get(0).getCurrencyPrice());
+        }
 
         opportunityRepository.persist(opportunity);
     }

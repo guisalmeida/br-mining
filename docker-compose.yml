@@ -8,6 +8,9 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_DB=postgres
       - POSTGRES_PASSWORD=1234
+    volumes:
+      # creates quotationdb, proposaldb and reportdb on the first start
+      - ./docker/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
 
   broker:
     image: apache/kafka:latest
@@ -29,3 +32,26 @@ services:
       KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
       KAFKA_LOG_DIRS: '/tmp/kraft-combined-logs'
       CLUSTER_ID: 'br-mining-kafka-cluster'
+    healthcheck:
+      test: ['CMD-SHELL', '/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1']
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 15s
+
+  # One-shot job: creates the topics used by the services so they exist before
+  # any producer/consumer connects. Services reach the broker on localhost:9092,
+  # this container reaches it on the internal listener broker:29092.
+  kafka-init:
+    image: apache/kafka:latest
+    depends_on:
+      broker:
+        condition: service_healthy
+    restart: 'no'
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        set -e
+        for topic in quotation proposal; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server broker:29092 --create --if-not-exists --topic "$$topic" --partitions 1 --replication-factor 1
+        done

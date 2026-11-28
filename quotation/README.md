@@ -23,22 +23,17 @@ You can run your application in dev mode that enables live coding using:
 
 > **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
 
-## Postgres DB
+## Postgres DB and Kafka
 
-From the `quotation` directory, set `POSTGRES_PASSWORD` in your environment to
-the password configured for the quotation datasource, then start PostgreSQL:
+From the repository root, start PostgreSQL and the Kafka broker:
 
 ```shell
-docker compose up -d postgres
-
-docker compose exec broker /bin/sh
-
-/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic quotation --partitions 1 --replication-factor 1
-
+docker compose up -d
 ```
 
-The container creates the `quotationdb` database on port 5432. No named volume
-is configured, so data is not reused when the container is recreated.
+This creates the `quotationdb` database on port 5432 and the `quotation` and
+`proposal` topics on the broker (`localhost:9092`). No named volume is
+configured, so data is not reused when the containers are recreated.
 
 ## Packaging and running the application
 

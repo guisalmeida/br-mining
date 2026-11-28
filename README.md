@@ -1,3 +1,24 @@
+## Local infrastructure
+
+From the repository root:
+
+```bash
+docker compose up -d
+```
+
+- PostgreSQL on `localhost:5432` with the `quotationdb`, `proposaldb` and `reportdb` databases
+  (created by `docker/postgres/init-databases.sql`).
+- Kafka broker on `localhost:9092` with the `quotation` and `proposal` topics
+  (created by the one-shot `kafka-init` service).
+
+No volumes are configured, so `docker compose down` removes the databases and the topics.
+
+| Service   | Port | Kafka                                                                  |
+|-----------|------|------------------------------------------------------------------------|
+| quotation | 8080 | produces `quotation` (only when the price is higher than the last one) |
+| proposal  | 8091 | produces `proposal`                                                    |
+| report    | 8081 | consumes `quotation` and `proposal`, reading from the beginning        |
+
 ### Kafka Conduktor Console
 
 spin up docker container (br-mining):
