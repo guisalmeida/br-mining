@@ -33,5 +33,6 @@
     <modules>
         <module>quotation</module>
         <module>proposal</module>
+        <module>report</module>
     </modules>
 </project>

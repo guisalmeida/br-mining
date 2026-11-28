@@ -9,11 +9,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 @ApplicationScoped
-public class KafkaEvents {
+public class KafkaEvent {
 
-    private final Logger log = LoggerFactory.getLogger(KafkaEvents.class);
+    private final Logger log = LoggerFactory.getLogger(KafkaEvent.class);
 
-    @Channel("quotation-channel")
+    @Channel("quotation")
     Emitter<QuotationDTO> quotationRequestEmitter;
 
     public void sendNewKafkaEvent(QuotationDTO quotation) {

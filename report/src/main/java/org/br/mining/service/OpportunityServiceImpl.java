@@ -1,0 +1,70 @@
+package org.br.mining.service;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import org.br.mining.dto.OpportunityDTO;
+import org.br.mining.dto.ProposalDTO;
+import org.br.mining.dto.QuotationDTO;
+import org.br.mining.entity.OpportunityEntity;
+import org.br.mining.entity.QuotationEntity;
+import org.br.mining.repository.OpportunityRepository;
+import org.br.mining.repository.QuotationRepository;
+import org.br.mining.utils.CSVHelper;
+
+import java.io.ByteArrayInputStream;
+import java.util.*;
+
+@ApplicationScoped
+public class OpportunityServiceImpl implements OpportunityService {
+    @Inject
+    OpportunityRepository opportunityRepository;
+
+    @Inject
+    QuotationRepository quotationRepository;
+
+    @Override
+    public void buildOpportunity(ProposalDTO proposal) {
+        List<QuotationEntity> quotationEntities = quotationRepository.findAll().list();
+        Collections.reverse(quotationEntities);
+
+        OpportunityEntity opportunity = new OpportunityEntity();
+        opportunity.setDate(new Date());
+        opportunity.setProposalId(proposal.getProposalId());
+        opportunity.setCustomer(proposal.getCustomer());
+        opportunity.setPriceTonne(proposal.getPriceTonne());
+        opportunity.setLastCurrencyQuotation(quotationEntities.get(0).getCurrencyPrice());
+
+        opportunityRepository.persist(opportunity);
+    }
+
+    @Override
+    @Transactional
+    public void saveQuotation(QuotationDTO quotation) {
+        QuotationEntity quotationEntity = new QuotationEntity();
+        quotationEntity.setDate(new Date());
+        quotationEntity.setCurrencyPrice(quotation.getCurrencyPrice());
+
+        quotationRepository.persist(quotationEntity);
+    }
+
+    @Override
+    public List<OpportunityDTO> generateOpportunityData() {
+        return List.of();
+    }
+
+    public ByteArrayInputStream generateCSVOpportunityReport() {
+        List<OpportunityDTO> opportunityList = new ArrayList<>();
+
+        opportunityRepository.findAll().list().forEach(item -> {
+            opportunityList.add(OpportunityDTO.builder()
+                    .proposalId(item.getProposalId())
+                    .customer(item.getCustomer())
+                    .priceTonne(item.getPriceTonne())
+                    .lastCurrencyQuotation(item.getLastCurrencyQuotation())
+                    .build());
+        });
+
+        return CSVHelper.generateOpportunitiesToCSV(opportunityList);
+    };
+}

@@ -6,12 +6,12 @@ services:
       - '5432:5432'
     environment:
       - POSTGRES_USER=postgres
-      - POSTGRES_DB=quotationdb
+      - POSTGRES_DB=postgres
       - POSTGRES_PASSWORD=1234
 
   broker:
     image: apache/kafka:latest
-    container_name: broker
+    container_name: kafka-broker
     ports:
       - '9092:9092'
     environment:

@@ -6,7 +6,7 @@ import org.br.mining.client.CurrentPriceClient;
 import org.br.mining.dto.CurrencyPriceDTO;
 import org.br.mining.dto.QuotationDTO;
 import org.br.mining.entity.QuotationEntity;
-import org.br.mining.message.KafkaEvents;
+import org.br.mining.message.KafkaEvent;
 import org.br.mining.repository.QuotationRepository;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
@@ -26,7 +26,7 @@ public class QuotationService {
     QuotationRepository quotationRepository;
 
     @Inject
-    KafkaEvents kafkaEvents;
+    KafkaEvent kafkaEvents;
 
     public void getCurrencyPrice(String pair) {
         CurrencyPriceDTO currencyPriceInfo = extractPrice(pair, currentPriceClient.getPriceByPair(pair));
