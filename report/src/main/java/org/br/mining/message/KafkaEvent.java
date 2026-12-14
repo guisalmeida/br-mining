@@ -18,7 +18,6 @@ public class KafkaEvent {
     private OpportunityService opportunityService;
 
     @Incoming("proposal")
-    @Transactional
     public void receiveProposal(ProposalDTO proposal){
         logger.info("Received proposal {}", proposal);
         opportunityService.buildOpportunity(proposal);

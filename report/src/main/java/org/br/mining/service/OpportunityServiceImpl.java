@@ -28,6 +28,7 @@ public class OpportunityServiceImpl implements OpportunityService {
     QuotationRepository quotationRepository;
 
     @Override
+    @Transactional
     public void buildOpportunity(ProposalDTO proposal) {
         List<QuotationEntity> quotationEntities = quotationRepository.findAll().list();
         Collections.reverse(quotationEntities);
@@ -60,21 +61,20 @@ public class OpportunityServiceImpl implements OpportunityService {
 
     @Override
     public List<OpportunityDTO> generateOpportunityData() {
-        return List.of();
+        List<OpportunityDTO> opportunities = new ArrayList<>();
+
+        opportunityRepository
+                .findAll()
+                .stream()
+                .forEach(opportunity -> {
+                    opportunities.add(OpportunityDTO.builder()
+                            .proposalId(opportunity.getProposalId())
+                            .customer(opportunity.getCustomer())
+                            .priceTonne(opportunity.getPriceTonne())
+                            .lastCurrencyQuotation(opportunity.getLastCurrencyQuotation())
+                            .build());
+                });
+
+        return opportunities;
     }
-
-    public ByteArrayInputStream generateCSVOpportunityReport() {
-        List<OpportunityDTO> opportunityList = new ArrayList<>();
-
-        opportunityRepository.findAll().list().forEach(item -> {
-            opportunityList.add(OpportunityDTO.builder()
-                    .proposalId(item.getProposalId())
-                    .customer(item.getCustomer())
-                    .priceTonne(item.getPriceTonne())
-                    .lastCurrencyQuotation(item.getLastCurrencyQuotation())
-                    .build());
-        });
-
-        return CSVHelper.generateOpportunitiesToCSV(opportunityList);
-    };
 }
