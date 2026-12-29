@@ -34,5 +34,6 @@
         <module>quotation</module>
         <module>proposal</module>
         <module>report</module>
+        <module>gateway-bff</module>
     </modules>
 </project>

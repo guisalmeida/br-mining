@@ -10,11 +10,9 @@ import org.br.mining.entity.OpportunityEntity;
 import org.br.mining.entity.QuotationEntity;
 import org.br.mining.repository.OpportunityRepository;
 import org.br.mining.repository.QuotationRepository;
-import org.br.mining.utils.CSVHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayInputStream;
 import java.util.*;
 
 @ApplicationScoped

@@ -2,6 +2,19 @@
 
 From the repository root:
 
+### Start keycloak
+```shell
+docker run -p 127.0.0.1:8080:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin quay.io/keycloak/keycloak:26.8.2 start-dev
+```
+
+Then go to `localhost:8080` and create the quarkus realm using `quarkus-realm.json`
+
+Roles:
+- Manager
+- Proposal-customer
+
+
+### Start other services
 ```bash
 docker compose up -d
 ```
@@ -15,23 +28,10 @@ No volumes are configured, so `docker compose down` removes the databases and th
 
 | Service   | Port | Kafka                                                                  |
 |-----------|------|------------------------------------------------------------------------|
-| quotation | 8080 | produces `quotation` (only when the price is higher than the last one) |
+| quotation | 8082 | produces `quotation` (only when the price is higher than the last one) |
 | proposal  | 8091 | produces `proposal`                                                    |
 | report    | 8081 | consumes `quotation` and `proposal`, reading from the beginning        |
 
-### Kafka Conduktor Console
-
-spin up docker container (br-mining):
-
-```bash
-curl -fL https://releases.conduktor.io/quick-start | docker compose -f - up
-```
-
-Access: http://localhost:8080
-
-## New Quarkus app
-
-Go: https://code.quarkus.io/
 
 ## Libs (Related Guides)
 
