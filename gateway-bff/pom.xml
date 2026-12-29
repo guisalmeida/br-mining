@@ -10,6 +10,7 @@
     </parent>
 
     <artifactId>gateway-bff</artifactId>
+    <packaging>quarkus</packaging>
 
     <properties>
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
