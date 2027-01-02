@@ -35,6 +35,12 @@ No volumes are configured, so `docker compose down` removes the databases and th
 | proposal  | 8091 | produces `proposal`                                                    |
 | report    | 8081 | consumes `quotation` and `proposal`, reading from the beginning        |
 
+### Start Jaeger
+```bash
+docker run -d --name jaeger -p 16686:16686 -p 4317:4317 -p 4318:4318 jaegertracing/all-in-one:latest
+```
+
+Then go to `localhost:16686` and select the `quarkus` service to see the traces.
 
 ## Libs (Related Guides)
 

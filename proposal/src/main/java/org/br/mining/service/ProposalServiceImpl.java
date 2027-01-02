@@ -1,5 +1,6 @@
 package org.br.mining.service;
 
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -16,17 +17,19 @@ import java.util.List;
 public class ProposalServiceImpl implements ProposalService {
 
     @Inject
-    private ProposalRepository proposalRepository;
+    ProposalRepository proposalRepository;
 
     @Inject
     KafkaEvent kafkaMessages;
 
     @Override
+    @WithSpan
     public ProposalDetailsDTO findFullProposal(long id) {
         return toDetailsDTO(proposalRepository.findById(id));
     }
 
     @Override
+    @WithSpan
     public List<ProposalDetailsDTO> findAllProposals() {
         return proposalRepository.listAll().stream()
                 .map(this::toDetailsDTO)
@@ -46,6 +49,7 @@ public class ProposalServiceImpl implements ProposalService {
 
     @Override
     @Transactional
+    @WithSpan
     public void createNewProposal(ProposalDetailsDTO proposalDetailsDTO) {
         ProposalDTO proposal = buildAndSaveNewProposal(proposalDetailsDTO);
         kafkaMessages.sendNewKafkaEvent(proposal);
@@ -53,6 +57,7 @@ public class ProposalServiceImpl implements ProposalService {
 
     @Override
     @Transactional
+    @WithSpan
     public void removeProposal(long id) {
         proposalRepository.deleteById(id);
     }

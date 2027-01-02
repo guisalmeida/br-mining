@@ -1,5 +1,6 @@
 package org.br.mining.service;
 
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.br.mining.client.ReportRestClient;
@@ -18,11 +19,13 @@ public class ReportServiceImpl implements ReportService {
     ReportRestClient reportRestClient;
 
     @Override
+    @WithSpan
     public List<OpportunityDTO> getOpportunityData() {
         return reportRestClient.requestOpportunityData();
     }
 
     @Override
+    @WithSpan
     public ByteArrayInputStream generateCSVOpportunityReport() {
         return CSVHelper.generateOpportunitiesToCSV(this.getOpportunityData());
     }

@@ -1,5 +1,6 @@
 package org.br.mining.service;
 
+import io.opentelemetry.instrumentation.annotations.WithSpan;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -27,6 +28,7 @@ public class OpportunityServiceImpl implements OpportunityService {
 
     @Override
     @Transactional
+    @WithSpan
     public void buildOpportunity(ProposalDTO proposal) {
         List<QuotationEntity> quotationEntities = quotationRepository.findAll().list();
         Collections.reverse(quotationEntities);
@@ -41,7 +43,7 @@ public class OpportunityServiceImpl implements OpportunityService {
         if (quotationEntities.isEmpty()) {
             logger.warn("No quotation received yet, saving proposal {} without a currency quotation", proposal.getProposalId());
         } else {
-            opportunity.setLastCurrencyQuotation(quotationEntities.get(0).getCurrencyPrice());
+            opportunity.setLastCurrencyQuotation(quotationEntities.getFirst().getCurrencyPrice());
         }
 
         opportunityRepository.persist(opportunity);
@@ -49,6 +51,7 @@ public class OpportunityServiceImpl implements OpportunityService {
 
     @Override
     @Transactional
+    @WithSpan
     public void saveQuotation(QuotationDTO quotation) {
         QuotationEntity quotationEntity = new QuotationEntity();
         quotationEntity.setDate(new Date());
@@ -58,6 +61,7 @@ public class OpportunityServiceImpl implements OpportunityService {
     }
 
     @Override
+    @WithSpan
     public List<OpportunityDTO> generateOpportunityData() {
         List<OpportunityDTO> opportunities = new ArrayList<>();
 
