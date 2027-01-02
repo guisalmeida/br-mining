@@ -1,11 +1,13 @@
 package org.br.mining.service;
 
-import jakarta.enterprise.context.ApplicationScoped;
 import org.br.mining.dto.ProposalDetailsDTO;
 
-@ApplicationScoped
+import java.util.List;
+
 public interface ProposalService {
     ProposalDetailsDTO findFullProposal(long id);
+
+    List<ProposalDetailsDTO> findAllProposals();
 
     void createNewProposal(ProposalDetailsDTO proposalDetailsDTO);
 

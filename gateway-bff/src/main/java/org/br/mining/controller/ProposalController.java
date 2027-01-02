@@ -27,12 +27,23 @@ public class ProposalController {
         }
     }
 
+    @GET
+    @Path("/proposals")
+    @RolesAllowed({"user", "manager"})
+    public Response getAllProposals(){
+        try {
+            return Response.ok(proposalService.getAllProposals(), MediaType.APPLICATION_JSON).build();
+        }  catch (ServerErrorException errorException) {
+            return Response.serverError().build();
+        }
+    };
+
     @POST
     @RolesAllowed("proposal-customer")
     public Response createNewProposal(ProposalDetailsDTO proposalDetails) {
         int proposalRequestStatus = proposalService.createProposal(proposalDetails).getStatus();
 
-        if(proposalRequestStatus > 199 || proposalRequestStatus < 205){
+        if(proposalRequestStatus > 199 && proposalRequestStatus < 205){
             return Response.ok().build();
         } else {
             return Response.status(proposalRequestStatus).build();
@@ -45,7 +56,7 @@ public class ProposalController {
     public Response removeProposal(@PathParam("id") long id){
          int proposalRequestStatus = proposalService.removeProposal(id).getStatus();
 
-         if(proposalRequestStatus > 199 || proposalRequestStatus < 205){
+         if(proposalRequestStatus > 199 && proposalRequestStatus < 205){
              return Response.ok().build();
          } else {
              return Response.status(proposalRequestStatus).build();

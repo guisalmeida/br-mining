@@ -7,6 +7,8 @@ import org.br.mining.client.ProposalRestClient;
 import org.br.mining.dto.ProposalDetailsDTO;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
+import java.util.List;
+
 @ApplicationScoped
 public class ProposalServiceImpl implements ProposalService {
 
@@ -22,6 +24,11 @@ public class ProposalServiceImpl implements ProposalService {
     @Override
     public Response createProposal(ProposalDetailsDTO proposalDetails) {
         return proposalRestClient.createProposal(proposalDetails);
+    }
+
+    @Override
+    public List<ProposalDetailsDTO> getAllProposals() {
+        return proposalRestClient.getAllProposals();
     }
 
     @Override

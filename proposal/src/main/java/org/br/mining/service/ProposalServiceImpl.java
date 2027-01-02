@@ -10,6 +10,7 @@ import org.br.mining.message.KafkaEvent;
 import org.br.mining.repository.ProposalRepository;
 
 import java.util.Date;
+import java.util.List;
 
 @ApplicationScoped
 public class ProposalServiceImpl implements ProposalService {
@@ -22,8 +23,17 @@ public class ProposalServiceImpl implements ProposalService {
 
     @Override
     public ProposalDetailsDTO findFullProposal(long id) {
-        ProposalEntity proposal = proposalRepository.findById(id) ;
+        return toDetailsDTO(proposalRepository.findById(id));
+    }
 
+    @Override
+    public List<ProposalDetailsDTO> findAllProposals() {
+        return proposalRepository.listAll().stream()
+                .map(this::toDetailsDTO)
+                .toList();
+    }
+
+    private ProposalDetailsDTO toDetailsDTO(ProposalEntity proposal) {
         return ProposalDetailsDTO.builder()
                 .proposalId(proposal.getId())
                 .customer(proposal.getCustomer())
@@ -42,6 +52,7 @@ public class ProposalServiceImpl implements ProposalService {
     }
 
     @Override
+    @Transactional
     public void removeProposal(long id) {
         proposalRepository.deleteById(id);
     }

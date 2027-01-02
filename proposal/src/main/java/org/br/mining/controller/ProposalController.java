@@ -12,6 +12,8 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+
 @ApplicationScoped
 @Path("/api/proposal")
 @Authenticated
@@ -23,6 +25,12 @@ public class ProposalController {
 
     @Inject
     private JsonWebToken jwt;
+
+    @GET
+    @RolesAllowed({"user", "manager"})
+    public List<ProposalDetailsDTO> findAllProposals() {
+        return proposalService.findAllProposals();
+    }
 
     @GET
     @Path("/{id}")
@@ -40,6 +48,7 @@ public class ProposalController {
             proposalService.createNewProposal(proposalDetails);
             return Response.ok().build();
         } catch (Exception e) {
+            logger.error("Failed to create proposal", e);
             return Response.serverError().build();
         }
     }
@@ -52,6 +61,7 @@ public class ProposalController {
             proposalService.removeProposal(id);
             return Response.ok().build();
         } catch (Exception e) {
+            logger.error("Failed to delete proposal {}", id, e);
             return Response.serverError().build();
         }
     }

@@ -9,6 +9,8 @@ import org.eclipse.microprofile.rest.client.annotation.RegisterClientHeaders;
 import org.eclipse.microprofile.rest.client.annotation.RegisterProvider;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
+import java.util.List;
+
 @Path("/api/proposal")
 @RegisterRestClient
 @RegisterProvider(AccessTokenRequestReactiveFilter.class)
@@ -25,4 +27,7 @@ public interface ProposalRestClient {
     @DELETE
     @Path("/{id}")
     Response deleteProposal(@PathParam("id") long proposalId);
+
+    @GET
+    List<ProposalDetailsDTO> getAllProposals();
 }
